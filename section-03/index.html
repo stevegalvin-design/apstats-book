@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section 3 Explorer — Quantitative Data: Graphs and Describing Distributions</title>
+<style>
+  :root{
+    --ink:#111; --paper:#fff; --muted:#555; --line:#d9d9d9;
+    --accent:#b91c1c; --accent-dark:#8f1515; --soft:#f6f6f6;
+    --warn-bg:#fff4e5; --warn-line:#b45309;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--paper);line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px 40px}
+  header{border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:18px}
+  .kicker{font-family:Arial,Helvetica,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;margin:.25rem 0}
+  h2{font-size:1.25rem;margin:1.6rem 0 .6rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+  p{margin:.5rem 0}
+  .lede{font-size:1.05rem}
+  .controls,.panel{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+  [hidden]{display:none!important}
+  label{font-family:Arial,Helvetica,sans-serif;font-size:.9rem;font-weight:700}
+  select,button,input,textarea{font:inherit}
+  select,input[type=text],input[type=number],textarea{padding:8px;border:1px solid #999;border-radius:6px;background:#fff;color:var(--ink)}
+  textarea{width:100%;font-family:'Courier New',monospace;font-size:.98rem}
+  button{padding:9px 14px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-size:.92rem;font-weight:700}
+  button:hover{background:#eee}
+  button[aria-pressed=true]{background:var(--ink);color:#fff}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:var(--accent-dark)}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  input[type=range]{accent-color:var(--accent);width:min(320px,70vw)}
+  .graph-box{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;min-height:320px;overflow-x:auto}
+  svg{width:100%;height:auto;display:block;min-width:520px}
+  .note{color:var(--muted);font-size:.94rem}
+  .warning{display:none;background:var(--warn-bg);border:2px solid var(--warn-line);border-radius:10px;padding:14px;margin-top:14px}
+  .warning.show{display:block}
+  .warning strong{color:#7c2d12}
+  .prompt{border-top:1px solid var(--line);padding:14px 0}
+  .prompt:first-of-type{border-top:none}
+  .answer{display:none;background:#fff;border-left:4px solid var(--accent);padding:10px 14px;margin-top:10px}
+  .answer.show{display:block}
+  .sentence{background:#fff;border-left:4px solid var(--ink);padding:12px 16px;margin:14px 0;font-style:italic}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-family:Arial,Helvetica,sans-serif;font-size:.9rem}
+  .stat b{color:var(--accent)}
+  table.stem{border-collapse:collapse;margin:10px auto;font-family:'Courier New',monospace;font-size:1.15rem}
+  table.stem td{padding:3px 10px;vertical-align:top}
+  table.stem td.s{text-align:right;font-weight:700;border-right:2px solid var(--ink)}
+  table.stem td.l{text-align:left;letter-spacing:.35em;white-space:nowrap}
+  .key{font-family:'Courier New',monospace;text-align:center;color:var(--muted)}
+  footer{border-top:1px solid var(--line);margin-top:30px;padding-top:14px;color:var(--muted);font-size:.9rem}
+  @media print{
+    button,select,input[type=range]{display:none!important}
+    .controls,.panel{background:#fff}
+    .answer{display:block}
+    body{font-size:11pt}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AP Statistics Textbook · Unit 1 · Section 3 Companion</div>
+  <h1>Quantitative Data: Graphs and Describing Distributions</h1>
+  <p class="lede">Same 24 students, same hours with friends. The display is a choice — switch it, slide the bin width, and watch what each choice reveals and what it hides.</p>
+</header>
+
+<section class="controls" aria-labelledby="data-heading">
+  <h2 id="data-heading" style="margin-top:0">1. The data</h2>
+  <p class="note">Hours per week spent with friends in person, for the counselor&rsquo;s sample of 24 students. Edit the list (commas or spaces) to use your own class data.</p>
+  <label for="data">Values</label>
+  <textarea id="data" rows="3">6, 8, 4, 10, 7, 12, 5, 9, 8, 3, 15, 4, 7, 11, 6, 9, 13, 5, 8, 10, 6, 2, 7, 22</textarea>
+  <div class="row">
+    <button type="button" id="reset">Reset to book data</button>
+    <label for="own">Add your own dot (your hours/week)</label>
+    <input type="number" id="own" min="0" step="0.5" style="width:90px" placeholder="e.g. 9">
+    <button type="button" id="own-clear">Clear my dot</button>
+  </div>
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <div class="sentence" id="sucs" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="graph-heading">
+  <h2 id="graph-heading">2. Choose the display</h2>
+  <div class="row" role="group" aria-label="Display type">
+    <button type="button" data-display="dot" aria-pressed="true">Dotplot</button>
+    <button type="button" data-display="stem" aria-pressed="false">Stemplot</button>
+    <button type="button" data-display="hist" aria-pressed="false">Histogram</button>
+  </div>
+  <div class="row" id="stem-controls" hidden>
+    <button type="button" id="split" aria-pressed="false">Split stems (0–4 / 5–9)</button>
+    <span class="note">Three rows compress the shape. Aim for about 5 to 12 rows.</span>
+  </div>
+  <div class="row" id="hist-controls" hidden>
+    <label for="binwidth">Bin width: <span id="binwidth-val">2</span> hours</label>
+    <input type="range" id="binwidth" min="1" max="5" step="0.5" value="2">
+    <button type="button" id="relfreq" aria-pressed="false">Relative frequency (%)</button>
+  </div>
+  <div class="row">
+    <button type="button" id="lines" aria-pressed="true">Mean &amp; median lines</button>
+    <button type="button" id="lie" aria-pressed="false">Make it lie</button>
+  </div>
+  <div class="graph-box">
+    <div id="graph" role="img" aria-label="Graph of the current quantitative data"></div>
+  </div>
+  <div class="warning" id="warning" role="alert">
+    <strong>That graph is lying.</strong> The empty tick marks were skipped, so the student at 22 hours now sits right next to the student at 15 — as if they were neighbors. They are not: nobody reported 16, 17, 18, 19, 20, or 21 hours, and that empty stretch <em>is</em> the gap that makes 22 unusual. Never skip tick marks just because no data fall there. Empty space on a quantitative axis is information, not wasted space.
+  </div>
+  <p class="note" id="locate"></p>
+</section>
+
+<section aria-labelledby="prompts-heading">
+  <h2 id="prompts-heading">3. Notice first. Then check.</h2>
+
+  <div class="prompt">
+    <p><strong>1.</strong> The counselor needs one display for a report to the school leadership team. Dotplot, stemplot, or histogram — which do you send, and what does your choice emphasize?</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>Any of the three is defensible; the justification is the point. A histogram shows shape at a glance for busy readers. A dotplot keeps all 24 individual students visible — arguably better if the counselor wants to stress these are real students, including the one at 22 hours. A stemplot preserves every value but asks readers to decode a key. Name the display, the variable, the group, and what it reveals.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>2.</strong> Switch to the histogram and slide the bin width from 1 up to 5. At which width does the gap before 22 disappear? What else changes?</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>At width 5 the data look like one big pile from 5 to &lt;10 with a tail — true, but the empty stretch before 22 is swallowed by the last bins. At width 1 every value gets its own bar and the shape turns jagged. Width 2 is a reasonable middle: cluster, thinning right side, gap, and the unusual 22 are all visible. Bin width is a choice, and the choice affects what the histogram reveals.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>3.</strong> Turn on the mean and median lines. Which line sits closer to the 22-hour student? Why?</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>The mean (about 8.21 hours) sits to the right of the median (7.5 hours), pulled toward the tail. The mean uses every value&rsquo;s actual size, so large values drag it; the median depends only on order and stays home with the main pile. The mean is in love with the skew. That is why the median is the better &ldquo;typical student&rdquo; here — typically, not as a proof of shape.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>4.</strong> On the dotplot, why do the empty ticks from 16 to 21 stay? Try &ldquo;Make it lie&rdquo; and describe what changed.</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>The axis is a number line with equal spacing. Those empty ticks are the gap, and the gap is what makes the 22-hour student unusual. Skipping them pulls 22 next to 15 and lies about distance and shape. Same rule everywhere: keep empty stemplot stems and empty histogram bins.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>5.</strong> Switch to the stemplot. Unsplit it has only three rows, with 17 leaves in one row. Split the stems. What can you see now that you couldn&rsquo;t before?</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>Six rows instead of three: a small group at 2–4 hours, the big pile at 5–9, thinning low teens, a lone 15, the gap, and the lone 22 — with the last split row honestly empty. Aim for about 5 to 12 rows; too few hides shape, too many becomes a sparse list. Splitting stems is the same move as narrowing histogram bins.</p></div>
+  </div>
+</section>
+
+<footer>
+  <p>Free companion applet for Section 3 of Steve Galvin&rsquo;s AP Statistics textbook. For classroom use, download this file first, then open it on each individual computer — in Google Classroom or Canvas assignments, instruct students to download first, then open. Works offline after download; no account needed.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+var BOOK = [6,8,4,10,7,12,5,9,8,3,15,4,7,11,6,9,13,5,8,10,6,2,7,22];
+var state = {display:"dot", split:false, binWidth:2, relfreq:false, lines:true, lie:false, own:null};
+var $ = function(id){return document.getElementById(id);};
+
+function parseData(){
+  var parts = $("data").value.split(/[\s,;]+/).filter(function(s){return s.length;});
+  var vals = parts.map(Number).filter(function(v){return isFinite(v);});
+  return vals;
+}
+function fmt(v,d){ return (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d); }
+function quantile(sorted,p){
+  if(!sorted.length) return NaN;
+  var i=(sorted.length-1)*p, lo=Math.floor(i), hi=Math.ceil(i);
+  return sorted[lo]+(sorted[hi]-sorted[lo])*(i-lo);
+}
+function summarize(vals){
+  var s=vals.slice().sort(function(a,b){return a-b;});
+  var n=s.length, sum=s.reduce(function(a,b){return a+b;},0);
+  var mean=n?sum/n:NaN, median=quantile(s,0.5), q1=quantile(s,0.25), q3=quantile(s,0.75);
+  var iqr=q3-q1, lo=q1-1.5*iqr, hi=q3+1.5*iqr;
+  var outliers=s.filter(function(v){return v<lo||v>hi;});
+  return {n:n,sum:sum,mean:mean,median:median,q1:q1,q3:q3,iqr:iqr,min:s[0],max:s[n-1],outliers:outliers,sorted:s};
+}
+function isBookData(vals){
+  if(vals.length!==BOOK.length) return false;
+  var a=vals.slice().sort(function(x,y){return x-y;}), b=BOOK.slice().sort(function(x,y){return x-y;});
+  return a.every(function(v,i){return v===b[i];});
+}
+function sucsSentence(vals,st){
+  if(!st.n) return "Enter some values to see a SUCS description.";
+  if(isBookData(vals)){
+    return "SUCS: The distribution of hours per week spent with friends in person for the 24 sampled students is skewed right and roughly unimodal, with most students clustering between about 4 and 13 hours per week. One student reported 22 hours, separated from the next-largest value (15) by a wide gap — a possible outlier. A typical student spent about 7.5 hours per week with friends (the median; the mean, about 8.21, is pulled right toward the tail). Values range from 2 to 22 hours per week, although most of the spread comes from that one unusual student.";
+  }
+  var skew = st.iqr>0 ? (st.mean-st.median)/st.iqr : 0;
+  var shape = skew>0.15 ? "appears skewed right (mean above median — judge the shape from the graph, not from this alone)"
+            : skew<-0.15 ? "appears skewed left (mean below median — judge the shape from the graph, not from this alone)"
+            : "has mean and median close together, consistent with rough symmetry (judge the shape from the graph)";
+  var unusual = st.outliers.length ? "Possible outlier(s) by the 1.5×IQR rule: "+st.outliers.join(", ")+"." : "No values fall outside the 1.5×IQR fences.";
+  return "SUCS (your data): The distribution of the "+st.n+" values "+shape+". "+unusual+
+    " A typical value is about "+fmt(st.median,2)+" (the median; the mean is about "+fmt(st.mean,2)+"). Values range from "+st.min+" to "+st.max+", with the middle half between "+fmt(st.q1,2)+" and "+fmt(st.q3,2)+" (IQR "+fmt(st.iqr,2)+"). Now write it in context: name the variable, the group, and the units.";
+}
+
+var W=900,H=380,ML=60,MR=30,MT=44,MB=64;
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function svgOpen(title){
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title)+'">'+
+    '<text x="'+(W/2)+'" y="24" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="bold">'+esc(title)+'</text>';
+}
+function meanMedianLines(x,st,yTop,yBot){
+  if(!state.lines) return "";
+  var s="";
+  s+='<line x1="'+x(st.median)+'" y1="'+yTop+'" x2="'+x(st.median)+'" y2="'+yBot+'" stroke="#111" stroke-width="2" stroke-dasharray="6 4"/>';
+  s+='<text x="'+x(st.median)+'" y="'+(yTop-6)+'" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">median '+fmt(st.median,2)+'</text>';
+  s+='<line x1="'+x(st.mean)+'" y1="'+yTop+'" x2="'+x(st.mean)+'" y2="'+yBot+'" stroke="#b91c1c" stroke-width="2.5"/>';
+  s+='<text x="'+x(st.mean)+'" y="'+(yBot+34)+'" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#b91c1c">mean '+fmt(st.mean,2)+' (in love with the skew)</text>';
+  return s;
+}
+function ownMarker(x,yBot){
+  if(state.own===null||!isFinite(state.own)) return "";
+  var cx=x(state.own);
+  return '<polygon points="'+cx+','+(yBot+8)+' '+(cx-8)+','+(yBot+24)+' '+(cx+8)+','+(yBot+24)+'" fill="#b91c1c"/>'+
+    '<text x="'+cx+'" y="'+(yBot+40)+'" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#b91c1c">you: '+state.own+'</text>';
+}
+
+function drawDot(vals,st){
+  var lo=Math.floor(st.min), hi=Math.ceil(st.max);
+  if(hi-lo<4){hi=lo+4;}
+  var present=[]; vals.forEach(function(v){ if(present.indexOf(v)<0) present.push(v); });
+  present.sort(function(a,b){return a-b;});
+  function x(v){
+    if(state.lie){
+      // compress: only present values, equally spaced; interpolate between them
+      if(v<=present[0]) return ML+ (W-ML-MR)*0/(Math.max(present.length-1,1));
+      if(v>=present[present.length-1]) return ML+(W-ML-MR);
+      for(var i=0;i<present.length-1;i++){
+        if(v>=present[i]&&v<=present[i+1]){
+          var f=(v-present[i])/Math.max(present[i+1]-present[i],1e-9);
+          return ML+(W-ML-MR)*(i+f)/Math.max(present.length-1,1);
+        }
+      }
+    }
+    return ML+(W-ML-MR)*(v-lo)/(hi-lo);
+  }
+  var yBot=H-MB, counts={}, maxStack=0;
+  vals.forEach(function(v){counts[v]=(counts[v]||0)+1; maxStack=Math.max(maxStack,counts[v]);});
+  var r=Math.min(11,(yBot-MT-30)/Math.max(maxStack,1)/2.2);
+  var s=svgOpen(state.lie?"Dotplot — with empty ticks skipped (lying)":"Dotplot: hours per week with friends in person");
+  s+='<line x1="'+ML+'" y1="'+yBot+'" x2="'+(W-MR)+'" y2="'+yBot+'" stroke="#111" stroke-width="2"/>';
+  var ticks = state.lie? present : [];
+  if(!state.lie){ for(var t=lo;t<=hi;t++) ticks.push(t); }
+  ticks.forEach(function(t){
+    s+='<line x1="'+x(t)+'" y1="'+yBot+'" x2="'+x(t)+'" y2="'+(yBot+6)+'" stroke="#111"/>';
+    s+='<text x="'+x(t)+'" y="'+(yBot+22)+'" text-anchor="middle" font-family="Arial" font-size="13">'+t+'</text>';
+  });
+  s+='<text x="'+(W/2)+'" y="'+(H-6)+'" text-anchor="middle" font-family="Arial" font-size="14">Hours per week with friends in person</text>';
+  var seen={};
+  vals.slice().sort(function(a,b){return a-b;}).forEach(function(v){
+    seen[v]=(seen[v]||0)+1;
+    var cy=yBot-r-2-(seen[v]-1)*(2*r+2);
+    var fill=(state.own!==null&&v===state.own)?"#b91c1c":"#111";
+    s+='<circle cx="'+x(v)+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'"/>';
+  });
+  s+=meanMedianLines(x,st,MT+16,yBot);
+  s+=ownMarker(x,yBot);
+  return s+"</svg>";
+}
+
+function drawHist(vals,st){
+  var w=state.binWidth;
+  var start=Math.floor(st.min/w)*w;
+  var bins=[];
+  for(var b=start;b<=st.max;b+=w){
+    var c=vals.filter(function(v){return v>=b&&v<b+w;}).length;
+    bins.push({lo:b,hi:b+w,count:c});
+  }
+  var maxH=Math.max.apply(null,bins.map(function(bn){return state.relfreq?bn.count/st.n*100:bn.count;}))||1;
+  var yBot=H-MB, yTop=MT+20;
+  var x0=start, x1=bins[bins.length-1].hi;
+  function x(v){return ML+(W-ML-MR)*(v-x0)/(x1-x0);}
+  function y(h){return yBot-(yBot-yTop)*h/(maxH*1.15);}
+  var s=svgOpen((state.relfreq?"Relative frequency histogram":"Histogram")+": hours per week with friends (bin width "+w+")");
+  // y gridlines
+  var step=state.relfreq?5:Math.max(1,Math.ceil(maxH/5));
+  for(var hv=0;hv<=maxH*1.15;hv+=step){
+    s+='<line x1="'+ML+'" y1="'+y(hv)+'" x2="'+(W-MR)+'" y2="'+y(hv)+'" stroke="#e5e5e5"/>';
+    s+='<text x="'+(ML-8)+'" y="'+(y(hv)+4)+'" text-anchor="end" font-family="Arial" font-size="12">'+(state.relfreq?fmt(hv,0)+"%":fmt(hv,0))+'</text>';
+  }
+  s+='<text x="18" y="'+((yTop+yBot)/2)+'" text-anchor="middle" font-family="Arial" font-size="14" transform="rotate(-90 18 '+((yTop+yBot)/2)+')">'+(state.relfreq?"Percent of students":"Number of students")+'</text>';
+  bins.forEach(function(bn){
+    var h=state.relfreq?bn.count/st.n*100:bn.count;
+    s+='<rect x="'+x(bn.lo)+'" y="'+y(h)+'" width="'+Math.max(x(bn.hi)-x(bn.lo),1)+'" height="'+(yBot-y(h))+'" fill="#111" stroke="#fff" stroke-width="1.5"/>';
+    if(bn.count>0) s+='<text x="'+((x(bn.lo)+x(bn.hi))/2)+'" y="'+(y(h)-6)+'" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">'+(state.relfreq?fmt(h,1)+"%":bn.count)+'</text>';
+    s+='<text x="'+x(bn.lo)+'" y="'+(yBot+20)+'" text-anchor="middle" font-family="Arial" font-size="12.5">'+fmt(bn.lo,1).replace(/\.0$/,"")+'</text>';
+  });
+  s+='<text x="'+x(x1)+'" y="'+(yBot+20)+'" text-anchor="middle" font-family="Arial" font-size="12.5">'+fmt(x1,1).replace(/\.0$/,"")+'</text>';
+  s+='<line x1="'+ML+'" y1="'+yBot+'" x2="'+(W-MR)+'" y2="'+yBot+'" stroke="#111" stroke-width="2"/>';
+  s+='<text x="'+(W/2)+'" y="'+(H-6)+'" text-anchor="middle" font-family="Arial" font-size="14">Hours per week with friends in person (bins include left endpoint, exclude right)</text>';
+  s+=meanMedianLines(x,st,yTop,yBot);
+  s+=ownMarker(x,yBot);
+  return s+"</svg>";
+}
+
+function drawStem(vals,st){
+  var allInt=vals.every(function(v){return Math.abs(v-Math.round(v))<1e-9;});
+  var rows=[], key;
+  if(allInt && st.max-st.min>=10){
+    var loS=Math.floor(st.min/10), hiS=Math.floor(st.max/10);
+    for(var stem=loS;stem<=hiS;stem++){
+      var leaves=vals.filter(function(v){return Math.floor(v/10)===stem;}).map(function(v){return Math.round(v-stem*10);}).sort(function(a,b){return a-b;});
+      if(state.split){
+        rows.push({label:stem+" (0–4)",leaves:leaves.filter(function(l){return l<=4;})});
+        rows.push({label:stem+" (5–9)",leaves:leaves.filter(function(l){return l>=5;})});
+      }else rows.push({label:String(stem),leaves:leaves});
+    }
+    key="Key: 1 | 3 represents 13 hours per week."+(state.split?" Each stem appears twice: first row leaves 0–4, second 5–9.":"");
+  }else{
+    var lo2=Math.floor(st.min), hi2=Math.floor(st.max);
+    for(var stem2=lo2;stem2<=hi2;stem2++){
+      var leaves2=vals.filter(function(v){return Math.floor(v)===stem2;}).map(function(v){return Math.floor((v-stem2)*10+1e-9);}).sort(function(a,b){return a-b;});
+      if(state.split){
+        rows.push({label:stem2+" (0–4)",leaves:leaves2.filter(function(l){return l<=4;})});
+        rows.push({label:stem2+" (5–9)",leaves:leaves2.filter(function(l){return l>=5;})});
+      }else rows.push({label:String(stem2),leaves:leaves2});
+    }
+    key="Key: "+lo2+" | 5 represents "+lo2+".5 (stem = whole part, leaf = tenths digit).";
+  }
+  var html='<p style="text-align:center;font-weight:bold;font-size:1.15rem;margin:.2rem 0">Stemplot: hours per week with friends in person'+(state.split?" (split stems)":"")+'</p>';
+  html+='<table class="stem" aria-label="Stemplot with left-aligned leaves">';
+  rows.forEach(function(r){
+    html+='<tr><td class="s">'+esc(r.label)+'</td><td class="l">'+r.leaves.join(" ")+'</td></tr>';
+  });
+  html+='</table><p class="key">'+esc(key)+'</p>';
+  html+='<p class="note" style="text-align:center">Leaves are left-aligned, in increasing order starting right at the stem. Empty stems stay blank — an empty stem is information, not wasted space.</p>';
+  return html;
+}
+
+function render(){
+  var vals=parseData(), st=summarize(vals);
+  $("stats").innerHTML = st.n ?
+    '<span class="stat">n = <b>'+st.n+'</b></span><span class="stat">mean = <b>'+fmt(st.mean,2)+'</b></span>'+
+    '<span class="stat">median = <b>'+fmt(st.median,2)+'</b></span><span class="stat">Q1 = <b>'+fmt(st.q1,2)+'</b></span>'+
+    '<span class="stat">Q3 = <b>'+fmt(st.q3,2)+'</b></span><span class="stat">IQR = <b>'+fmt(st.iqr,2)+'</b></span>'+
+    '<span class="stat">range = <b>'+st.min+' to '+st.max+'</b></span>' : '<span class="stat">No values yet</span>';
+  $("sucs").textContent=sucsSentence(vals,st);
+  $("stem-controls").hidden = state.display!=="stem";
+  $("hist-controls").hidden = state.display!=="hist";
+  $("warning").className = "warning"+((state.lie&&state.display==="dot")?" show":"");
+  if(!st.n){ $("graph").innerHTML='<p class="note">Enter at least one value.</p>'; return; }
+  if(state.display==="dot") $("graph").innerHTML=drawDot(vals,st);
+  else if(state.display==="hist") $("graph").innerHTML=drawHist(vals,st);
+  else $("graph").innerHTML=drawStem(vals,st);
+  if(state.own!==null&&isFinite(state.own)){
+    var below=vals.filter(function(v){return v<state.own;}).length;
+    var equal=vals.filter(function(v){return v===state.own;}).length;
+    $("locate").textContent="Locate yourself: at "+state.own+" hours per week, you would sit above "+below+" of the "+st.n+" sampled students"+(equal?" and alongside "+equal+" student(s) at exactly your value":"")+". The median student reported "+fmt(st.median,2)+" hours — are you typical, or are you the unusual feature?";
+  }else $("locate").textContent="";
+}
+
+document.querySelectorAll("[data-display]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    state.display=btn.getAttribute("data-display");
+    document.querySelectorAll("[data-display]").forEach(function(b){b.setAttribute("aria-pressed",b===btn?"true":"false");});
+    render();
+  });
+});
+function toggle(id,key,after){
+  $(id).addEventListener("click",function(){
+    state[key]=!state[key];
+    $(id).setAttribute("aria-pressed",state[key]?"true":"false");
+    if(after)after();
+    render();
+  });
+}
+toggle("split","split");
+toggle("relfreq","relfreq");
+toggle("lines","lines");
+toggle("lie","lie",function(){ if(state.lie&&state.display!=="dot"){ state.display="dot";
+  document.querySelectorAll("[data-display]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-display")==="dot"?"true":"false");}); }});
+$("binwidth").addEventListener("input",function(){
+  state.binWidth=Number($("binwidth").value);
+  $("binwidth-val").textContent=state.binWidth;
+  render();
+});
+$("data").addEventListener("input",render);
+$("reset").addEventListener("click",function(){
+  $("data").value=BOOK.join(", ");
+  render();
+});
+$("own").addEventListener("input",function(){
+  var v=Number($("own").value);
+  state.own=$("own").value===""||!isFinite(v)?null:v;
+  render();
+});
+$("own-clear").addEventListener("click",function(){ $("own").value=""; state.own=null; render(); });
+document.querySelectorAll(".reveal").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var ans=btn.nextElementSibling;
+    var show=!ans.classList.contains("show");
+    ans.classList.toggle("show",show);
+    btn.textContent=show?"Hide":"Check";
+  });
+});
+render();
+</script>
+</body>
+</html>
