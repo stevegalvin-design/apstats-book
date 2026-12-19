@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section 4B Boxplot Builder — Fences, Whiskers, and the 22-Hour Verdict</title>
+<style>
+  :root{
+    --ink:#111; --paper:#fff; --muted:#555; --line:#d9d9d9;
+    --accent:#b91c1c; --accent-dark:#8f1515; --soft:#f6f6f6;
+    --warn-bg:#fff4e5; --warn-line:#b45309;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--paper);line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px 40px}
+  header{border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:18px}
+  .kicker{font-family:Arial,Helvetica,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;margin:.25rem 0}
+  h2{font-size:1.25rem;margin:1.6rem 0 .6rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+  p{margin:.5rem 0}
+  .lede{font-size:1.05rem}
+  .controls,.panel{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+  [hidden]{display:none!important}
+  label{font-family:Arial,Helvetica,sans-serif;font-size:.9rem;font-weight:700}
+  select,button,input,textarea{font:inherit}
+  select,input[type=text],input[type=number],textarea{padding:8px;border:1px solid #999;border-radius:6px;background:#fff;color:var(--ink)}
+  textarea{width:100%;font-family:'Courier New',monospace;font-size:.98rem}
+  button{padding:9px 14px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-size:.92rem;font-weight:700}
+  button:hover{background:#eee}
+  button[aria-pressed=true]{background:var(--ink);color:#fff}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:var(--accent-dark)}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  input[type=range]{accent-color:var(--accent);width:min(340px,72vw)}
+  .graph-box{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;min-height:320px;overflow-x:auto}
+  svg{width:100%;height:auto;display:block;min-width:560px}
+  .note{color:var(--muted);font-size:.94rem}
+  .warning{display:none;background:var(--warn-bg);border:2px solid var(--warn-line);border-radius:10px;padding:14px;margin-top:14px}
+  .warning.show{display:block}
+  .warning strong{color:#7c2d12}
+  .prompt{border-top:1px solid var(--line);padding:14px 0}
+  .prompt:first-of-type{border-top:none}
+  .answer{display:none;background:#fff;border-left:4px solid var(--accent);padding:10px 14px;margin-top:10px}
+  .answer.show{display:block}
+  .sentence{background:#fff;border-left:4px solid var(--ink);padding:12px 16px;margin:14px 0;font-style:italic}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-family:Arial,Helvetica,sans-serif;font-size:.9rem}
+  .stat b{color:var(--accent)}
+  .step-panel{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:10px 0}
+  .step-panel h3{margin:.1rem 0 .4rem;font-size:1.02rem}
+  .halves{font-family:'Courier New',monospace;font-size:.95rem;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+  .halves .red{color:var(--accent);font-weight:700}
+  .verdict{font-family:Arial,Helvetica,sans-serif;font-weight:700}
+  .verdict .out{color:var(--accent)}
+  .drag-hit{cursor:ew-resize;touch-action:none}
+  .drag-red{cursor:ew-resize;touch-action:none}
+  .drag-red:focus{outline:none;stroke:var(--ink);stroke-width:3}
+  footer{border-top:1px solid var(--line);margin-top:30px;padding-top:14px;color:var(--muted);font-size:.9rem}
+  @media print{
+    button,select,input[type=range]{display:none!important}
+    .controls,.panel{background:#fff}
+    .answer{display:block}
+    .step-panel[hidden]{display:block!important}
+    body{font-size:11pt}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AP Statistics Textbook · Unit 1 · Section 4B Companion</div>
+  <h1>Boxplot Builder: Fences, Whiskers, and the 22-Hour Verdict</h1>
+  <p class="lede">The counselor&rsquo;s 24 sampled students reported how many hours per week they spend with friends in person. One student, shown in red, reported 22 hours — far past the next-largest value, 15. In Section 3 we called that student <em>unusual</em>. Now build the modified boxplot in steps, apply the 1.5 × IQR rule, and give the 22 a verdict. Then move the red student and watch the fences, whiskers, and verdict respond.</p>
+  <p class="note">Sorted book data (hours per week): 2, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 12, 13, 15, <strong style="color:#b91c1c">22</strong>. Quartiles in this book use the <strong>median-of-halves</strong> method: Q1 is the median of the lower half of the sorted data and Q3 is the median of the upper half. Technology may report slightly different quartiles by a different convention — the method stated here is the one to reproduce.</p>
+</header>
+
+<section aria-labelledby="build-heading">
+  <h2 id="build-heading">1. Build it in steps — predict first</h2>
+  <p><strong>Predict before you reveal.</strong> Is the student who reported 22 hours per week with friends an outlier by the 1.5 × IQR rule? Commit to an answer, then work the steps. Step 4 grades your prediction.</p>
+  <div class="row" role="group" aria-label="Your prediction">
+    <button type="button" data-pred="outlier" aria-pressed="false">My prediction: 22 is an outlier</button>
+    <button type="button" data-pred="not" aria-pressed="false">My prediction: 22 is not an outlier</button>
+  </div>
+  <p class="verdict" id="prediction-feedback" aria-live="polite"></p>
+  <div class="row" role="group" aria-label="Build steps">
+    <button type="button" data-step="1" aria-pressed="false">Step 1 · Five numbers</button>
+    <button type="button" data-step="2" aria-pressed="false">Step 2 · IQR</button>
+    <button type="button" data-step="3" aria-pressed="false">Step 3 · Fences</button>
+    <button type="button" data-step="4" aria-pressed="false">Step 4 · Test the extremes</button>
+    <button type="button" data-step="5" aria-pressed="false">Step 5 · Draw the boxplot</button>
+    <button type="button" id="show-all" class="primary">Show all</button>
+    <button type="button" id="reset-steps">Reset steps</button>
+  </div>
+
+  <div class="graph-box">
+    <div id="graph" role="img" aria-label="Aligned dotplot and modified boxplot of hours per week with friends in person"></div>
+  </div>
+  <p class="note">Dotplot (top) and boxplot (below) share the same axis and scale, from −2 to 36 hours. Every integer tick is drawn, empty or not — the empty stretch is information, not wasted space. The lower fence can fall below 0 even though hours cannot; a fence outside the possible range simply flags nobody on that side.</p>
+
+  <div id="panels"></div>
+</section>
+
+<section class="controls" aria-labelledby="manipulate-heading">
+  <h2 id="manipulate-heading" style="margin-top:0">2. Manipulate the red student</h2>
+  <p class="note">Drag the red dot on the dotplot, use the slider (arrow keys work), or pick a preset. Everything recomputes honestly by the median-of-halves method: while the red student stays in the top few order positions, Q1, Q3, and the fences hold still — that is resistance. Move the red student down into the middle of the pack and the order positions change, so Q1, Q3, the IQR, and the fences shift. Resistant does not mean immovable. Using these controls reveals all five build steps.</p>
+  <div class="row">
+    <label for="red-slider">Red student: <span id="red-readout">22</span> hours/week</label>
+    <input type="range" id="red-slider" min="0" max="36" step="0.5" value="22" aria-describedby="red-status">
+  </div>
+  <div class="row" role="group" aria-label="Preset values for the red student">
+    <span class="note" style="font-family:Arial,Helvetica,sans-serif;font-weight:700">Presets:</span>
+    <button type="button" data-preset="15" aria-pressed="false">15 hours</button>
+    <button type="button" data-preset="16.5" aria-pressed="false">16.5 hours</button>
+    <button type="button" data-preset="17" aria-pressed="false">17 hours</button>
+    <button type="button" data-preset="22" aria-pressed="true">22 hours (book)</button>
+    <button type="button" data-preset="30" aria-pressed="false">30 hours</button>
+  </div>
+  <div class="row">
+    <button type="button" id="fences-toggle" aria-pressed="true">Fence lines</button>
+    <span role="group" aria-label="Boxplot type">
+      <button type="button" data-mode="modified" aria-pressed="true">Modified boxplot (book version)</button>
+      <button type="button" data-mode="plain" aria-pressed="false">Plain boxplot (contrast only)</button>
+    </span>
+  </div>
+  <div class="warning" id="plain-warning" role="alert">
+    <strong>That whisker is hiding the story.</strong> In a plain boxplot the whiskers stretch all the way to the minimum and maximum, so the red student is swallowed into the whisker and the separation that makes the value unusual disappears from the display. The modified boxplot — the version this course uses — stops each whisker at the most extreme value that is <em>not</em> an outlier and plots outliers as separate points. Drawing the whisker to the maximum when outliers exist is the most common boxplot error on exams.
+  </div>
+  <p class="verdict" id="red-status" aria-live="polite"></p>
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <p style="margin-bottom:0"><strong>Say the whole sentence</strong> — rule, numbers, comparison, conclusion, context. This is the FRQ-credit version, updated live:</p>
+  <div class="sentence" id="sentence" aria-live="polite"></div>
+  <p class="note" id="flag-note"></p>
+  <p class="note" id="sucs"></p>
+</section>
+
+<section aria-labelledby="prompts-heading">
+  <h2 id="prompts-heading">3. Notice first. Then check.</h2>
+
+  <div class="prompt">
+    <p><strong>1.</strong> In the book data the right whisker stops at 15, not at 22. Why — and what would a whisker drawn to 22 claim?</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>In a modified boxplot, whiskers reach only to the most extreme values that are <em>not</em> outliers by the 1.5 × IQR rule. The upper fence is 16.75 hours, so 15 is the largest value inside the fence and the whisker stops there; 22 lies beyond the fence and is plotted as a separate point. A whisker stretched to 22 would claim the data reach smoothly out to 22, hiding the empty gap from 16 to 21 hours. Try the plain-boxplot toggle and watch that gap get swallowed.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>2.</strong> Compare the two displays on the shared axis. What does the boxplot hide that the dotplot shows? Name at least three things.</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>The boxplot hides the stacks at 6, 7, and 8 hours, the gradual thinning through the low teens, and every gap and cluster in between. It cannot show bimodality — two separate piles and one smooth pile can produce identical boxplots — and it does not even show the sample size: this box could summarize 24 students or 2,400. What it does show honestly is the median, the quartiles and IQR, the whisker reach, and the outliers, which is why boxplots shine when <em>comparing</em> groups. In SUCS terms, the boxplot supports cautious shape language, the unusual feature, the center, and the spread — but detailed shape claims need the dotplot or a histogram.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>3.</strong> Use the presets: set the red student to 16.5 hours, then to 17 hours. The fence does not move. What changes, and how much should you trust a verdict that flips over half an hour?</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>At 16.5 hours the red student is inside the upper fence of 16.75 hours and the whisker extends to 16.5; at 17 hours the student barely crosses the fence, becomes an outlier, and the whisker falls back to 15. Nothing about the student changed in kind — the 1.5 in the rule is a convention, a useful and widely shared one, not a law of nature. Near a fence, use judgment and look at the graph: is there a visible gap, or is the value just the top of a gradual thinning? Report the rule and the numbers either way, so a reader can see how close the call was.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>4.</strong> The median line sits left of the center of the box, the right whisker is longer than the left, and the only outlier is on the high side. What may you claim about shape — and how cautiously?</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>You may say the boxplot <em>suggests</em> right skew: the median (7.5 hours) sits left of the box&rsquo;s center (7.75 hours), so the right half of the middle half is more spread out than the left half, and the longer right whisker plus the high outlier point the same way. Say &ldquo;suggests,&rdquo; not &ldquo;proves.&rdquo; A boxplot shows quartiles, median, whiskers, and outliers — it cannot confirm peaks, gaps, clusters, or bimodality. The dotplot above is what confirms the shape here; the boxplot alone earns only the cautious hint.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>5.</strong> The rule flags the 22-hour student. Does that mean the value is an error that should be deleted before the counselor reports a typical value?</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>No. An outlier is a flag to investigate, not a verdict of error. The rule does not say the student lied, misread the question, or should be deleted — maybe she works weekend shifts alongside friends, or genuinely spends that much time with people, which for a counselor planning connection programs might make her the most interesting interview in the sample. Statistics notices; it does not accuse. If a value is ever set aside, say so, say why, and report how the conclusions change. Quiet deletion is not analysis — and with the median and IQR, the resistant pair, the headline summary barely needs the question asked.</p></div>
+  </div>
+</section>
+
+<footer>
+  <p>Free companion applet for Section 4B of Steve Galvin&rsquo;s AP Statistics textbook. For classroom use, download this file first, then open it on each individual computer — in Google Classroom or Canvas assignments, instruct students to download first, then open. Works offline after download; no account needed.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+/* The 23 book values other than the red student (book value 22). */
+var OTHER = [6,8,4,10,7,12,5,9,8,3,15,4,7,11,6,9,13,5,8,10,6,2,7];
+var state = {red:22, step:0, fences:true, mode:"modified", prediction:null};
+var $ = function(id){return document.getElementById(id);};
+
+function medianOf(sorted){
+  var n = sorted.length, mid = Math.floor(n/2);
+  return n % 2 ? sorted[mid] : (sorted[mid-1] + sorted[mid]) / 2;
+}
+/* Median-of-halves quartiles, exactly as the book states the method:
+   Q1 = median of the lower half, Q3 = median of the upper half
+   (the overall median is left out of both halves when n is odd). */
+function summarize(red){
+  var vals = OTHER.concat([red]).sort(function(a,b){return a-b;});
+  var n = vals.length, half = Math.floor(n/2);
+  var lower = vals.slice(0, half);
+  var upper = vals.slice(n % 2 ? half + 1 : half);
+  var q1 = medianOf(lower), q3 = medianOf(upper), median = medianOf(vals);
+  var iqr = q3 - q1;
+  var loFence = q1 - 1.5 * iqr, hiFence = q3 + 1.5 * iqr;
+  var outliers = vals.filter(function(v){return v < loFence || v > hiFence;});
+  var inside = vals.filter(function(v){return v >= loFence && v <= hiFence;});
+  return {
+    n:n, vals:vals, lower:lower, upper:upper,
+    min:vals[0], q1:q1, median:median, q3:q3, max:vals[n-1],
+    iqr:iqr, loFence:loFence, hiFence:hiFence, outliers:outliers,
+    whiskerLo:inside[0], whiskerHi:inside[inside.length-1],
+    redOutlier:(red < loFence || red > hiFence),
+    otherMax:Math.max.apply(null, OTHER)
+  };
+}
+function fmt(v){
+  var r = Math.round(v * 1000) / 1000;
+  if (r === 0) r = 0;
+  return String(r).replace("-", "−");
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+/* ---------- graph ---------- */
+var W = 900, H = 408, ML = 58, MR = 28;
+var AXIS_LO = -2, AXIS_HI = 36, AXIS_Y = 352;
+var DOT_Y = 202, BOX_CY = 288, BOX_TOP = 262, BOX_BOT = 314;
+function x(v){ return ML + (W - ML - MR) * (v - AXIS_LO) / (AXIS_HI - AXIS_LO); }
+
+function drawGraph(st){
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' +
+    esc("Dotplot and " + state.mode + " boxplot of hours per week with friends in person for 24 students. " +
+        "Median " + fmt(st.median) + " hours, Q1 " + fmt(st.q1) + ", Q3 " + fmt(st.q3) +
+        ", fences " + fmt(st.loFence) + " and " + fmt(st.hiFence) + " hours. " +
+        (st.outliers.length ? "Outliers: " + st.outliers.map(fmt).join(", ") + "." : "No outliers.")) + '">';
+  s += '<text x="' + (W/2) + '" y="24" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="bold">Hours per week with friends in person — 24 sampled students</text>';
+
+  /* faint gridlines every 2 hours, behind everything */
+  for (var g = AXIS_LO; g <= AXIS_HI; g += 2){
+    s += '<line x1="' + x(g) + '" y1="58" x2="' + x(g) + '" y2="' + AXIS_Y + '" stroke="#eeeeee"/>';
+  }
+
+  /* fence lines (Step 3 onward, toggleable) */
+  var showFences = state.fences && state.step >= 3;
+  if (showFences){
+    [["lower fence", st.loFence, "start"], ["upper fence", st.hiFence, "middle"]].forEach(function(f){
+      var fx = x(f[1]);
+      s += '<line x1="' + fx + '" y1="58" x2="' + fx + '" y2="' + AXIS_Y + '" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="7 5"/>';
+      var anchor = f[2], lx = anchor === "start" ? fx + 6 : fx;
+      if (lx > W - MR - 70) { anchor = "end"; lx = fx - 6; }
+      s += '<text x="' + lx + '" y="50" text-anchor="' + anchor + '" font-family="Arial" font-size="13" font-weight="bold" fill="#b91c1c">' + f[0] + ' = ' + fmt(f[1]) + '</text>';
+    });
+  }
+
+  /* row labels */
+  s += '<text x="' + ML + '" y="72" font-family="Arial" font-size="13" font-weight="bold" fill="#555">Dotplot — each dot is one student</text>';
+  var boxLabel = state.step < 5 ? "Boxplot (Step 5)"
+               : state.mode === "modified" ? "Modified boxplot"
+               : "Plain boxplot";
+  s += '<text x="' + ML + '" y="246" font-family="Arial" font-size="13" font-weight="bold" fill="#555">' + boxLabel + '</text>';
+
+  /* dotplot baseline */
+  s += '<line x1="' + ML + '" y1="' + DOT_Y + '" x2="' + (W-MR) + '" y2="' + DOT_Y + '" stroke="#d9d9d9" stroke-width="1.5"/>';
+
+  /* black dots, stacked; red dot on top of its stack */
+  var counts = {}, r = 9, dy = 20;
+  OTHER.slice().sort(function(a,b){return a-b;}).forEach(function(v){
+    counts[v] = (counts[v] || 0) + 1;
+    var cy = DOT_Y - r - 2 - (counts[v] - 1) * dy;
+    s += '<circle cx="' + x(v) + '" cy="' + cy + '" r="' + r + '" fill="#111"/>';
+  });
+  var redLevel = (counts[state.red] || 0) + 1;
+  var redCy = DOT_Y - r - 2 - (redLevel - 1) * dy;
+  if (state.step >= 4){
+    s += '<circle cx="' + x(state.red) + '" cy="' + redCy + '" r="' + (r + 5) + '" fill="none" stroke="#b91c1c" stroke-width="2.5"/>';
+  }
+  s += '<circle class="drag-red" id="red-dot" tabindex="0" role="slider" aria-label="Red student, hours per week. Use left and right arrow keys to move." aria-valuemin="0" aria-valuemax="36" aria-valuenow="' + state.red + '" cx="' + x(state.red) + '" cy="' + redCy + '" r="' + r + '" fill="#b91c1c" stroke="#fff" stroke-width="2"/>';
+  s += '<circle class="drag-hit" cx="' + x(state.red) + '" cy="' + redCy + '" r="20" fill="transparent"/>';
+  var redLabelAnchor = state.red > 31 ? "end" : state.red < 3 ? "start" : "middle";
+  s += '<text x="' + x(state.red) + '" y="' + (redCy - r - 9) + '" text-anchor="' + redLabelAnchor + '" font-family="Arial" font-size="13" font-weight="bold" fill="#b91c1c">red student: ' + fmt(state.red) + '</text>';
+
+  /* Step 4 annotations: test the red student and the 15 */
+  if (state.step >= 4){
+    var verdict = st.redOutlier
+      ? fmt(state.red) + (state.red > st.hiFence ? " > " + fmt(st.hiFence) : " < " + fmt(st.loFence)) + " → outlier"
+      : fmt(st.loFence) + " ≤ " + fmt(state.red) + " ≤ " + fmt(st.hiFence) + " → not an outlier";
+    var vx = Math.max(150, Math.min(W - 170, x(state.red)));
+    s += '<text x="' + vx + '" y="220" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#b91c1c">' + esc(verdict) + '</text>';
+    if (state.red !== st.otherMax){
+      var inside15 = st.otherMax <= st.hiFence;
+      s += '<line x1="' + x(st.otherMax) + '" y1="' + (DOT_Y - 2*r - 4) + '" x2="' + x(st.otherMax) + '" y2="158" stroke="#999" stroke-width="1"/>';
+      s += '<text x="' + x(st.otherMax) + '" y="152" text-anchor="middle" font-family="Arial" font-size="12" fill="#555">' +
+           fmt(st.otherMax) + (inside15 ? " ≤ " + fmt(st.hiFence) + " ✓ inside" : " > " + fmt(st.hiFence) + " — outlier too") + '</text>';
+    }
+  }
+
+  /* boxplot row, revealed by steps */
+  if (state.step === 0){
+    s += '<line x1="' + ML + '" y1="' + BOX_CY + '" x2="' + (W-MR) + '" y2="' + BOX_CY + '" stroke="#d9d9d9" stroke-width="1.5" stroke-dasharray="4 5"/>';
+    s += '<text x="' + (W/2) + '" y="' + (BOX_CY + 5) + '" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-style="italic" fill="#555">Nothing here yet — the numbers come first. Start with Step 1.</text>';
+  } else if (state.step < 5){
+    /* Step 1: five-number markers; Step 2 adds the IQR bracket */
+    var marks = [
+      ["min = " + fmt(st.min), st.min, "below"],
+      ["Q1 = " + fmt(st.q1), st.q1, "above"],
+      ["median = " + fmt(st.median), st.median, "below"],
+      ["Q3 = " + fmt(st.q3), st.q3, "above"],
+      ["max = " + fmt(st.max), st.max, "below"]
+    ];
+    s += '<line x1="' + x(st.min) + '" y1="' + BOX_CY + '" x2="' + x(st.max) + '" y2="' + BOX_CY + '" stroke="#d9d9d9" stroke-width="2"/>';
+    marks.forEach(function(m){
+      var isMedian = m[0].indexOf("median") === 0;
+      s += '<line x1="' + x(m[1]) + '" y1="' + (BOX_CY - 14) + '" x2="' + x(m[1]) + '" y2="' + (BOX_CY + 14) + '" stroke="' + (isMedian ? "#b91c1c" : "#111") + '" stroke-width="2.5"/>';
+      s += '<text x="' + x(m[1]) + '" y="' + (m[2] === "above" ? BOX_CY - 22 : BOX_CY + 34) + '" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold"' + (isMedian ? ' fill="#b91c1c"' : '') + '>' + m[0] + '</text>';
+    });
+    if (state.step >= 2){
+      var by = BOX_CY - 44;
+      s += '<line x1="' + x(st.q1) + '" y1="' + by + '" x2="' + x(st.q3) + '" y2="' + by + '" stroke="#111" stroke-width="2"/>';
+      s += '<line x1="' + x(st.q1) + '" y1="' + (by - 5) + '" x2="' + x(st.q1) + '" y2="' + (by + 5) + '" stroke="#111" stroke-width="2"/>';
+      s += '<line x1="' + x(st.q3) + '" y1="' + (by - 5) + '" x2="' + x(st.q3) + '" y2="' + (by + 5) + '" stroke="#111" stroke-width="2"/>';
+      s += '<text x="' + ((x(st.q1) + x(st.q3)) / 2) + '" y="' + (by - 9) + '" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">IQR = ' + fmt(st.iqr) + '</text>';
+    }
+  } else {
+    /* Step 5: the full boxplot */
+    var wLo = state.mode === "modified" ? st.whiskerLo : st.min;
+    var wHi = state.mode === "modified" ? st.whiskerHi : st.max;
+    /* whiskers */
+    s += '<line x1="' + x(wLo) + '" y1="' + BOX_CY + '" x2="' + x(st.q1) + '" y2="' + BOX_CY + '" stroke="#111" stroke-width="2"/>';
+    s += '<line x1="' + x(st.q3) + '" y1="' + BOX_CY + '" x2="' + x(wHi) + '" y2="' + BOX_CY + '" stroke="#111" stroke-width="2"/>';
+    [wLo, wHi].forEach(function(v){
+      s += '<line x1="' + x(v) + '" y1="' + (BOX_CY - 14) + '" x2="' + x(v) + '" y2="' + (BOX_CY + 14) + '" stroke="#111" stroke-width="2.5"/>';
+    });
+    /* box and median line */
+    s += '<rect x="' + x(st.q1) + '" y="' + BOX_TOP + '" width="' + Math.max(x(st.q3) - x(st.q1), 1) + '" height="' + (BOX_BOT - BOX_TOP) + '" fill="#fff" stroke="#111" stroke-width="2.5"/>';
+    s += '<line x1="' + x(st.median) + '" y1="' + BOX_TOP + '" x2="' + x(st.median) + '" y2="' + BOX_BOT + '" stroke="#b91c1c" stroke-width="3"/>';
+    /* outlier points, modified only */
+    if (state.mode === "modified"){
+      st.outliers.forEach(function(v){
+        var isRed = v === state.red && st.redOutlier;
+        s += '<circle' + (isRed ? ' class="drag-red"' : '') + ' cx="' + x(v) + '" cy="' + BOX_CY + '" r="7" fill="' + (isRed ? "#b91c1c" : "#111") + '" stroke="#fff" stroke-width="1.5"/>';
+        if (isRed) s += '<circle class="drag-hit" cx="' + x(v) + '" cy="' + BOX_CY + '" r="18" fill="transparent"/>';
+      });
+    }
+    /* value labels */
+    s += '<text x="' + x(st.q1) + '" y="' + (BOX_TOP - 8) + '" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="bold">Q1 = ' + fmt(st.q1) + '</text>';
+    s += '<text x="' + x(st.median) + '" y="' + (BOX_TOP - 24) + '" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="bold" fill="#b91c1c">median = ' + fmt(st.median) + '</text>';
+    s += '<text x="' + x(st.q3) + '" y="' + (BOX_TOP - 8) + '" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="bold">Q3 = ' + fmt(st.q3) + '</text>';
+    s += '<text x="' + x(wLo) + '" y="' + (BOX_BOT + 20) + '" text-anchor="middle" font-family="Arial" font-size="12.5">whisker to ' + fmt(wLo) + '</text>';
+    s += '<text x="' + ((x(st.q1) + x(st.q3)) / 2) + '" y="' + (BOX_BOT + 20) + '" text-anchor="middle" font-family="Arial" font-size="12.5">box = IQR = ' + fmt(st.iqr) + '</text>';
+    s += '<text x="' + x(wHi) + '" y="' + (BOX_BOT + 20) + '" text-anchor="middle" font-family="Arial" font-size="12.5">whisker to ' + fmt(wHi) + '</text>';
+  }
+
+  /* shared axis: every integer tick, labels every 2, empties kept */
+  s += '<line x1="' + ML + '" y1="' + AXIS_Y + '" x2="' + (W-MR) + '" y2="' + AXIS_Y + '" stroke="#111" stroke-width="2"/>';
+  for (var t = AXIS_LO; t <= AXIS_HI; t++){
+    var major = t % 2 === 0;
+    s += '<line x1="' + x(t) + '" y1="' + AXIS_Y + '" x2="' + x(t) + '" y2="' + (AXIS_Y + (major ? 7 : 4)) + '" stroke="#111"/>';
+    if (major) s += '<text x="' + x(t) + '" y="' + (AXIS_Y + 23) + '" text-anchor="middle" font-family="Arial" font-size="12.5">' + fmt(t) + '</text>';
+  }
+  s += '<text x="' + (W/2) + '" y="' + (H - 4) + '" text-anchor="middle" font-family="Arial" font-size="14">Hours per week with friends in person</text>';
+  return s + "</svg>";
+}
+
+/* ---------- computation panels ---------- */
+function halvesHTML(st){
+  var marked = false; /* highlight exactly one occurrence: the red student */
+  function list(vals){
+    return vals.map(function(v){
+      if (!marked && v === state.red){ marked = true; return '<span class="red">' + fmt(v) + '</span>'; }
+      return fmt(v);
+    }).join(", ");
+  }
+  return '<div class="halves">lower half: ' + list(st.lower) + '<br>upper half: ' + list(st.upper) + '</div>';
+}
+function panelsHTML(st){
+  var midLo = st.vals[11], midHi = st.vals[12];
+  var q1Lo = st.lower[5], q1Hi = st.lower[6];
+  var q3Lo = st.upper[5], q3Hi = st.upper[6];
+  var oneHalf = 1.5 * st.iqr;
+  var redTest = st.redOutlier
+    ? (state.red > st.hiFence
+        ? fmt(state.red) + " &gt; " + fmt(st.hiFence) + ", so the red student <strong>is an outlier</strong> by the 1.5 × IQR rule."
+        : fmt(state.red) + " &lt; " + fmt(st.loFence) + ", so the red student <strong>is an outlier</strong> by the 1.5 × IQR rule.")
+    : fmt(st.loFence) + " ≤ " + fmt(state.red) + " ≤ " + fmt(st.hiFence) + ", so the red student <strong>is not an outlier</strong> by the 1.5 × IQR rule.";
+  var otherTest = state.red === st.otherMax
+    ? "There are now two students at " + fmt(st.otherMax) + " hours, and " + fmt(st.otherMax) + " ≤ " + fmt(st.hiFence) + ", so both are inside the upper fence."
+    : "The next-largest value, " + fmt(st.otherMax) + " hours, satisfies " + fmt(st.otherMax) +
+      (st.otherMax <= st.hiFence ? " ≤ " + fmt(st.hiFence) + ", so that student is inside the fence — unusual-looking, perhaps, but not an outlier by this rule."
+                                  : " &gt; " + fmt(st.hiFence) + ", so that student is an outlier too.");
+  var drawText = state.mode === "modified"
+    ? "Draw the box from Q1 = " + fmt(st.q1) + " to Q3 = " + fmt(st.q3) + " hours, the median line at " + fmt(st.median) +
+      " hours inside it, whiskers to the most extreme non-outliers (" + fmt(st.whiskerLo) + " and " + fmt(st.whiskerHi) + " hours), and " +
+      (st.outliers.length ? "a separate point at " + st.outliers.map(fmt).join(", ") + " hours for the outlier." : "no separate points — there are no outliers.") +
+      " That is the modified boxplot, the version this course uses."
+    : "You are viewing the plain contrast version: box from Q1 = " + fmt(st.q1) + " to Q3 = " + fmt(st.q3) + " hours, median line at " + fmt(st.median) +
+      " hours, but whiskers stretched to the minimum and maximum (" + fmt(st.min) + " and " + fmt(st.max) + " hours) with no separate outlier points. Switch back to the modified boxplot for the book version.";
+  return [
+    '<div class="step-panel" data-panel="1"><h3>Step 1 · Five-number summary</h3>' + halvesHTML(st) +
+      '<p>Median-of-halves method: the median is the average of the 12th and 13th sorted values, (' + fmt(midLo) + ' + ' + fmt(midHi) + ') / 2 = <strong>' + fmt(st.median) + ' hours</strong>. ' +
+      'Q1 is the median of the lower half, (' + fmt(q1Lo) + ' + ' + fmt(q1Hi) + ') / 2 = <strong>' + fmt(st.q1) + ' hours</strong>; about one-quarter of the 24 sampled students reported at most about ' + fmt(st.q1) + ' hours per week with friends. ' +
+      'Q3 is the median of the upper half, (' + fmt(q3Lo) + ' + ' + fmt(q3Hi) + ') / 2 = <strong>' + fmt(st.q3) + ' hours</strong>.</p>' +
+      '<p>Five-number summary: <strong>' + [st.min, st.q1, st.median, st.q3, st.max].map(fmt).join(", ") + ' hours per week</strong> (minimum, Q1, median, Q3, maximum).</p></div>',
+
+    '<div class="step-panel" data-panel="2"><h3>Step 2 · IQR</h3>' +
+      '<p>IQR = Q3 − Q1 = ' + fmt(st.q3) + ' − ' + fmt(st.q1) + ' = <strong>' + fmt(st.iqr) + ' hours</strong>. ' +
+      'The middle half of the sampled students span about ' + fmt(st.iqr) + ' hours per week, from about ' + fmt(st.q1) + ' to about ' + fmt(st.q3) + ' hours. ' +
+      'The bracket on the graph is that middle half; it becomes the box.</p></div>',
+
+    '<div class="step-panel" data-panel="3"><h3>Step 3 · Fences: 1.5 × IQR</h3>' +
+      '<p>1.5 × IQR = 1.5 × ' + fmt(st.iqr) + ' = ' + fmt(oneHalf) + ' hours.</p>' +
+      '<p>Lower fence = Q1 − 1.5(IQR) = ' + fmt(st.q1) + ' − ' + fmt(oneHalf) + ' = <strong>' + fmt(st.loFence) + ' hours</strong>.<br>' +
+      'Upper fence = Q3 + 1.5(IQR) = ' + fmt(st.q3) + ' + ' + fmt(oneHalf) + ' = <strong>' + fmt(st.hiFence) + ' hours</strong>.</p>' +
+      '<p class="note">Any student below ' + fmt(st.loFence) + ' hours or above ' + fmt(st.hiFence) + ' hours is flagged as an outlier. The dashed lines on the graph are the fences.</p></div>',
+
+    '<div class="step-panel" data-panel="4"><h3>Step 4 · Test the extremes</h3>' +
+      '<p>Red student: ' + redTest + '</p><p>' + otherTest + '</p>' +
+      '<p id="panel-prediction">' + predictionText(st) + '</p></div>',
+
+    '<div class="step-panel" data-panel="5"><h3>Step 5 · Draw the boxplot</h3><p>' + drawText + '</p>' +
+      '<p class="note">Check the finished display against the dotplot on the same axis: same center, same middle half, same gap. The boxplot is the summary portrait; the dotplot is still the data.</p></div>'
+  ].join("");
+}
+function predictionText(st){
+  if (state.step < 4) return "";
+  if (!state.prediction)
+    return "No prediction recorded — next time, commit before Step 4. The verdict for the book value is in the test above.";
+  var bookVerdict = "outlier"; /* 22 > 16.75 in the book data */
+  var right = state.prediction === bookVerdict;
+  var base = right
+    ? "Your prediction was right: in the book data, 22 &gt; 16.75, so the 22-hour student is an outlier by the 1.5 × IQR rule."
+    : "Your prediction missed — and that is exactly why we predict first. In the book data, 22 &gt; 16.75, so the 22-hour student is an outlier by the 1.5 × IQR rule. The gap on the dotplot was the hint; the fence is the rule.";
+  if (state.red !== 22)
+    base += " (Your prediction was about the book value, 22 hours; the red student is currently at " + fmt(state.red) + " hours.)";
+  return base;
+}
+
+/* ---------- sentence, chips, SUCS ---------- */
+function sentenceText(st){
+  var head = "Using the 1.5 × IQR rule with Q1 = " + fmt(st.q1) + " hours, Q3 = " + fmt(st.q3) +
+             " hours, and IQR = " + fmt(st.iqr) + " hours, ";
+  if (state.red > st.hiFence)
+    return head + "the upper fence is " + fmt(st.hiFence) + " hours; since " + fmt(state.red) + " > " + fmt(st.hiFence) +
+           ", the student who reported " + fmt(state.red) + " hours per week with friends is an outlier.";
+  if (state.red < st.loFence)
+    return head + "the lower fence is " + fmt(st.loFence) + " hours; since " + fmt(state.red) + " < " + fmt(st.loFence) +
+           ", the student who reported " + fmt(state.red) + " hours per week with friends is an outlier.";
+  return head + "the fences are " + fmt(st.loFence) + " hours and " + fmt(st.hiFence) + " hours; since " +
+         fmt(st.loFence) + " ≤ " + fmt(state.red) + " ≤ " + fmt(st.hiFence) +
+         ", the student who reported " + fmt(state.red) + " hours per week with friends is not an outlier by the 1.5 × IQR rule.";
+}
+function render(){
+  var st = summarize(state.red);
+
+  document.querySelectorAll("[data-step]").forEach(function(b){
+    b.setAttribute("aria-pressed", Number(b.getAttribute("data-step")) <= state.step ? "true" : "false");
+  });
+  document.querySelectorAll("[data-pred]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-pred") === state.prediction ? "true" : "false");
+  });
+  document.querySelectorAll("[data-preset]").forEach(function(b){
+    b.setAttribute("aria-pressed", Number(b.getAttribute("data-preset")) === state.red ? "true" : "false");
+  });
+  document.querySelectorAll("[data-mode]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-mode") === state.mode ? "true" : "false");
+  });
+  $("fences-toggle").setAttribute("aria-pressed", state.fences ? "true" : "false");
+  $("plain-warning").className = "warning" + (state.mode === "plain" && state.step >= 5 ? " show" : "");
+
+  $("prediction-feedback").innerHTML = state.step >= 4 ? predictionText(st) : "";
+  $("graph").innerHTML = drawGraph(st);
+  $("panels").innerHTML = panelsHTML(st);
+  document.querySelectorAll("[data-panel]").forEach(function(p){
+    p.hidden = Number(p.getAttribute("data-panel")) > state.step;
+  });
+
+  var slider = $("red-slider");
+  if (Number(slider.value) !== state.red) slider.value = state.red;
+  $("red-readout").textContent = fmt(state.red);
+
+  var wLo = state.mode === "modified" ? st.whiskerLo : st.min;
+  var wHi = state.mode === "modified" ? st.whiskerHi : st.max;
+  $("red-status").innerHTML = "Red student at " + fmt(state.red) + " hours/week: " +
+    (st.redOutlier ? '<span class="out">outlier</span> by the 1.5 × IQR rule' : "not an outlier by the 1.5 × IQR rule") +
+    " · " + state.mode + " whiskers to " + fmt(wLo) + " and " + fmt(wHi) + " hours.";
+  $("stats").innerHTML =
+    '<span class="stat">n = <b>' + st.n + '</b></span>' +
+    '<span class="stat">min = <b>' + fmt(st.min) + '</b></span>' +
+    '<span class="stat">Q1 = <b>' + fmt(st.q1) + '</b></span>' +
+    '<span class="stat">median = <b>' + fmt(st.median) + '</b></span>' +
+    '<span class="stat">Q3 = <b>' + fmt(st.q3) + '</b></span>' +
+    '<span class="stat">max = <b>' + fmt(st.max) + '</b></span>' +
+    '<span class="stat">IQR = <b>' + fmt(st.iqr) + '</b></span>' +
+    '<span class="stat">lower fence = <b>' + fmt(st.loFence) + '</b></span>' +
+    '<span class="stat">upper fence = <b>' + fmt(st.hiFence) + '</b></span>' +
+    '<span class="stat">outliers = <b>' + (st.outliers.length ? st.outliers.map(fmt).join(", ") : "none") + '</b></span>' +
+    '<span class="stat">whisker ends = <b>' + fmt(wLo) + ' and ' + fmt(wHi) + '</b></span>';
+
+  $("sentence").textContent = sentenceText(st);
+  var nearFence = Math.abs(state.red - st.hiFence) <= 0.5 || Math.abs(state.red - st.loFence) <= 0.5;
+  $("flag-note").textContent =
+    (nearFence ? "Near-fence call: the red student sits within half an hour of a fence. The 1.5 is a convention, not a law of nature — report the rule and the numbers, look at the gap on the graph, and use judgment. " : "") +
+    "Either way, an outlier is a flag to investigate, not a verdict of error and never a license to delete quietly. If a value is set aside, say so, say why, and report how the conclusions change.";
+  $("sucs").textContent = "SUCS check — Shape: judge it from the dotplot (the boxplot alone cannot show peaks, gaps, or clusters; median left of the box center only suggests skew). " +
+    "Unusual: " + (st.outliers.length ? "outlier(s) at " + st.outliers.map(fmt).join(", ") + " hours by the 1.5 × IQR rule" : "no outliers by the 1.5 × IQR rule") + ". " +
+    "Center: a typical sampled student reported about " + fmt(st.median) + " hours per week with friends (the median). " +
+    "Spread: the middle half span about " + fmt(st.q1) + " to " + fmt(st.q3) + " hours (IQR = " + fmt(st.iqr) + " hours); values range from " + fmt(st.min) + " to " + fmt(st.max) + " hours.";
+}
+
+/* ---------- interactions ---------- */
+function setRed(v, revealAll){
+  v = Math.max(0, Math.min(36, Math.round(v * 2) / 2));
+  state.red = v;
+  if (revealAll) state.step = 5;
+  render();
+}
+document.querySelectorAll("[data-step]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    state.step = Number(btn.getAttribute("data-step"));
+    render();
+  });
+});
+$("show-all").addEventListener("click", function(){ state.step = 5; render(); });
+$("reset-steps").addEventListener("click", function(){ state.step = 0; render(); });
+document.querySelectorAll("[data-pred]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    state.prediction = btn.getAttribute("data-pred");
+    render();
+  });
+});
+$("red-slider").addEventListener("input", function(){ setRed(Number($("red-slider").value), true); });
+document.querySelectorAll("[data-preset]").forEach(function(btn){
+  btn.addEventListener("click", function(){ setRed(Number(btn.getAttribute("data-preset")), true); });
+});
+$("fences-toggle").addEventListener("click", function(){
+  state.fences = !state.fences;
+  state.step = 5;
+  render();
+});
+document.querySelectorAll("[data-mode]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    state.mode = btn.getAttribute("data-mode");
+    state.step = 5;
+    render();
+  });
+});
+
+/* drag the red dot (dotplot or outlier point) horizontally, snapped to 0.5 */
+var dragging = false;
+function valueFromClientX(clientX){
+  var svg = $("graph").querySelector("svg");
+  var rect = svg.getBoundingClientRect();
+  var xSvg = (clientX - rect.left) / rect.width * W;
+  return AXIS_LO + (xSvg - ML) / (W - ML - MR) * (AXIS_HI - AXIS_LO);
+}
+$("graph").addEventListener("pointerdown", function(e){
+  if (e.target.classList && (e.target.classList.contains("drag-hit") || e.target.classList.contains("drag-red"))){
+    dragging = true;
+    e.preventDefault();
+    setRed(valueFromClientX(e.clientX), true);
+  }
+});
+window.addEventListener("pointermove", function(e){
+  if (dragging) setRed(valueFromClientX(e.clientX), true);
+});
+window.addEventListener("pointerup", function(){ dragging = false; });
+$("graph").addEventListener("keydown", function(e){
+  if (!e.target.classList || !e.target.classList.contains("drag-red")) return;
+  var handled = true;
+  if (e.key === "ArrowLeft" || e.key === "ArrowDown") setRed(state.red - 0.5, true);
+  else if (e.key === "ArrowRight" || e.key === "ArrowUp") setRed(state.red + 0.5, true);
+  else if (e.key === "Home") setRed(0, true);
+  else if (e.key === "End") setRed(36, true);
+  else handled = false;
+  if (handled){
+    e.preventDefault();
+    var dot = $("red-dot");
+    if (dot) dot.focus();
+  }
+});
+
+document.querySelectorAll(".reveal").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var ans = btn.nextElementSibling;
+    var show = !ans.classList.contains("show");
+    ans.classList.toggle("show", show);
+    btn.textContent = show ? "Hide" : "Check";
+  });
+});
+
+/* printing shows the completed build, then restores the student's place */
+var stepBeforePrint = null;
+window.addEventListener("beforeprint", function(){
+  stepBeforePrint = state.step;
+  state.step = 5;
+  render();
+});
+window.addEventListener("afterprint", function(){
+  if (stepBeforePrint !== null){ state.step = stepBeforePrint; stepBeforePrint = null; render(); }
+});
+
+render();
+</script>
+</body>
+</html>
