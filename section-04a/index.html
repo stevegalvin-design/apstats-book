@@ -12,29 +12,30 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--paper);line-height:1.55}
-  .wrap{max-width:980px;margin:0 auto;padding:24px 18px 40px}
+  .wrap{width:100%;max-width:980px;margin:0 auto;padding:24px 18px 40px}
   header{border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:18px}
   .kicker{font-family:Arial,Helvetica,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
   h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;margin:.25rem 0}
   h2{font-size:1.25rem;margin:1.6rem 0 .6rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
   p{margin:.5rem 0}
   .lede{font-size:1.05rem}
-  .controls,.panel{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+  .controls,.panel{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0;min-width:0}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
   [hidden]{display:none!important}
   label{font-family:Arial,Helvetica,sans-serif;font-size:.9rem;font-weight:700}
   select,button,input,textarea{font:inherit}
   select,input[type=text],input[type=number],textarea{padding:8px;border:1px solid #999;border-radius:6px;background:#fff;color:var(--ink)}
   textarea{width:100%;font-family:'Courier New',monospace;font-size:.98rem}
-  button{padding:9px 14px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-size:.92rem;font-weight:700}
+  button{max-width:100%;padding:9px 14px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-size:.92rem;font-weight:700}
   button:hover{background:#eee}
   button[aria-pressed=true]{background:var(--ink);color:#fff}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   button.primary:hover{background:var(--accent-dark)}
   button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  input[type=range]{accent-color:var(--accent);width:min(320px,70vw)}
-  .graph-box{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;min-height:320px;overflow-x:auto}
-  svg{width:100%;height:auto;display:block;min-width:520px}
+  input[type=range]{accent-color:var(--accent);width:min(320px,70vw);max-width:100%}
+  .graph-box{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;min-width:0;overflow:hidden}
+  #graph{width:100%;max-width:100%}
+  svg{width:100%;max-width:100%;height:auto;display:block;min-width:0}
   .note{color:var(--muted);font-size:.94rem}
   .warning{display:none;background:var(--warn-bg);border:2px solid var(--warn-line);border-radius:10px;padding:14px;margin-top:14px}
   .warning.show{display:block}
@@ -45,7 +46,7 @@
   .answer.show{display:block}
   .sentence{background:#fff;border-left:4px solid var(--ink);padding:12px 16px;margin:14px 0;font-style:italic}
   .stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-  .stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-family:Arial,Helvetica,sans-serif;font-size:.9rem}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-family:Arial,Helvetica,sans-serif;font-size:.9rem;min-width:0;max-width:100%;overflow-wrap:break-word}
   .stat b{color:var(--accent)}
   table.stem{border-collapse:collapse;margin:10px auto;font-family:'Courier New',monospace;font-size:1.15rem}
   table.stem td{padding:3px 10px;vertical-align:top}
@@ -56,10 +57,16 @@
   /* Section 4A additions, in the same design language */
   .predict textarea{font-family:Georgia,'Times New Roman',serif}
   .reference{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:.96rem}
-  .stat .delta{color:var(--muted);font-size:.82em;white-space:nowrap}
+  .stat .delta{color:var(--muted);font-size:.82em}
   output{font-family:Arial,Helvetica,sans-serif;font-weight:700;color:var(--accent);min-width:5.5em}
   .drag-hit{cursor:grab;touch-action:none}
   .drag-hit:active{cursor:grabbing}
+  @media (max-width:560px){
+    .wrap{padding:18px 12px 32px}
+    .controls,.panel{padding:12px}
+    .graph-box{padding:8px}
+    input[type=range]{width:min(320px,100%)}
+  }
   @media print{
     button,select,input[type=range]{display:none!important}
     .controls,.panel{background:#fff}
