@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section 4A Explorer — Resistant vs. Nonresistant: The Mean Is in Love with the Skew</title>
+<style>
+  :root{
+    --ink:#111; --paper:#fff; --muted:#555; --line:#d9d9d9;
+    --accent:#b91c1c; --accent-dark:#8f1515; --soft:#f6f6f6;
+    --warn-bg:#fff4e5; --warn-line:#b45309;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--paper);line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px 40px}
+  header{border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:18px}
+  .kicker{font-family:Arial,Helvetica,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;margin:.25rem 0}
+  h2{font-size:1.25rem;margin:1.6rem 0 .6rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+  p{margin:.5rem 0}
+  .lede{font-size:1.05rem}
+  .controls,.panel{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+  [hidden]{display:none!important}
+  label{font-family:Arial,Helvetica,sans-serif;font-size:.9rem;font-weight:700}
+  select,button,input,textarea{font:inherit}
+  select,input[type=text],input[type=number],textarea{padding:8px;border:1px solid #999;border-radius:6px;background:#fff;color:var(--ink)}
+  textarea{width:100%;font-family:'Courier New',monospace;font-size:.98rem}
+  button{padding:9px 14px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-size:.92rem;font-weight:700}
+  button:hover{background:#eee}
+  button[aria-pressed=true]{background:var(--ink);color:#fff}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:var(--accent-dark)}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  input[type=range]{accent-color:var(--accent);width:min(320px,70vw)}
+  .graph-box{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;min-height:320px;overflow-x:auto}
+  svg{width:100%;height:auto;display:block;min-width:520px}
+  .note{color:var(--muted);font-size:.94rem}
+  .warning{display:none;background:var(--warn-bg);border:2px solid var(--warn-line);border-radius:10px;padding:14px;margin-top:14px}
+  .warning.show{display:block}
+  .warning strong{color:#7c2d12}
+  .prompt{border-top:1px solid var(--line);padding:14px 0}
+  .prompt:first-of-type{border-top:none}
+  .answer{display:none;background:#fff;border-left:4px solid var(--accent);padding:10px 14px;margin-top:10px}
+  .answer.show{display:block}
+  .sentence{background:#fff;border-left:4px solid var(--ink);padding:12px 16px;margin:14px 0;font-style:italic}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-family:Arial,Helvetica,sans-serif;font-size:.9rem}
+  .stat b{color:var(--accent)}
+  table.stem{border-collapse:collapse;margin:10px auto;font-family:'Courier New',monospace;font-size:1.15rem}
+  table.stem td{padding:3px 10px;vertical-align:top}
+  table.stem td.s{text-align:right;font-weight:700;border-right:2px solid var(--ink)}
+  table.stem td.l{text-align:left;letter-spacing:.35em;white-space:nowrap}
+  .key{font-family:'Courier New',monospace;text-align:center;color:var(--muted)}
+  footer{border-top:1px solid var(--line);margin-top:30px;padding-top:14px;color:var(--muted);font-size:.9rem}
+  /* Section 4A additions, in the same design language */
+  .predict textarea{font-family:Georgia,'Times New Roman',serif}
+  .reference{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:.96rem}
+  .stat .delta{color:var(--muted);font-size:.82em;white-space:nowrap}
+  output{font-family:Arial,Helvetica,sans-serif;font-weight:700;color:var(--accent);min-width:5.5em}
+  .drag-hit{cursor:grab;touch-action:none}
+  .drag-hit:active{cursor:grabbing}
+  @media print{
+    button,select,input[type=range]{display:none!important}
+    .controls,.panel{background:#fff}
+    .answer{display:block}
+    body{font-size:11pt}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AP Statistics Textbook · Unit 1 · Section 4A Companion</div>
+  <h1>Resistant vs. Nonresistant: The Mean Is in Love with the Skew</h1>
+  <p class="lede">One of the counselor&rsquo;s 24 students reported 22 hours per week with friends in person — far from the rest of the pile. Suppose her answer changes. What happens to x&#772; (read &ldquo;x-bar&rdquo;), the median, <em>s</em>, and the IQR if she had reported 10 hours instead? Or 30? Or 35? Drag her red dot and find out which summaries chase her and which refuse to move.</p>
+</header>
+
+<section class="panel predict" aria-labelledby="predict-heading">
+  <h2 id="predict-heading" style="margin-top:0">1. Predict first</h2>
+  <p>Before you touch anything, commit to a prediction. If the 22-hour student is dragged left to 10 hours, which of x&#772;, the median, <em>s</em>, and the IQR will move, which will stay put, and roughly by how much? Then predict again for dragging her right, out to 30 or beyond. Say <em>why</em> for each one — your reasons matter more than your numbers.</p>
+  <label for="prediction">My prediction (not graded — write first, then test it)</label>
+  <textarea id="prediction" rows="4" placeholder="Dragged to 10: x&#772; will &hellip; because &hellip; The median will &hellip; s will &hellip; The IQR will &hellip;&#10;Dragged out to 30+: &hellip;"></textarea>
+</section>
+
+<section class="controls" aria-labelledby="manipulate-heading">
+  <h2 id="manipulate-heading" style="margin-top:0">2. Manipulate: drag the 22-hour student</h2>
+  <p class="note">Hours per week spent with friends in person, for the counselor&rsquo;s sample of 24 students. The other 23 students stay fixed; only the red dot moves. Drag it with a mouse or finger, use the slider, or tap a preset.</p>
+  <div class="reference">
+    <strong>Book data (her at 22 hours):</strong> <em>n</em> = 24, x&#772; &asymp; 8.21, median = 7.5, <em>s</em> &asymp; 4.32, Q1 = 5.5, Q3 = 10, IQR = 4.5, range 2 to 22 hours. The chips below show each live value and its change from the book data.
+  </div>
+  <div class="row">
+    <label for="her">Her hours per week (red dot)</label>
+    <input type="range" id="her" min="0" max="36" step="0.5" value="22" aria-describedby="her-readout">
+    <output id="her-readout" for="her">22 hours</output>
+  </div>
+  <div class="row" role="group" aria-label="Preset positions for the red dot">
+    <button type="button" class="preset" data-target="10">Drag her to 10</button>
+    <button type="button" class="preset" data-target="22">Back to 22</button>
+    <button type="button" class="preset" data-target="30">Out to 30</button>
+    <button type="button" class="preset" data-target="35">Out to 35</button>
+    <button type="button" id="reset" class="primary">Reset to book data</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="graph-box">
+    <div id="graph" role="img" aria-label="Dotplot of hours per week with friends in person for 24 students, with the 22-hour student shown as a draggable red dot"></div>
+  </div>
+  <p class="note">Every integer tick from 0 to 36 is shown, empty or not — the empty stretch is the gap, and the gap is information. Quartiles here use the book&rsquo;s median-of-halves method: split the sorted values into a lower half and an upper half (with an odd count, the median itself is left out of both halves) and take the median of each half. <em>s</em> is the sample standard deviation, with denominator <em>n</em> &minus; 1.</p>
+  <div class="sentence" id="sentence" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="prompts-heading">
+  <h2 id="prompts-heading">3. Notice first. Then check.</h2>
+
+  <div class="prompt">
+    <p><strong>1.</strong> Drag her to 10 hours. Which summaries moved, which refused, and by how much? Compare with your prediction.</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>x&#772; falls from &asymp; 8.21 to &asymp; 7.71 hours — a drop of exactly 12 &divide; 24 = 0.50, because her value fell by 12 and the mean shares that fall among all 24 students. <em>s</em> falls from &asymp; 4.32 to &asymp; 3.21: with nobody far from the center, the deviations shrink. But the median stays 7.5, Q1 stays 5.5, Q3 stays 10, and the IQR stays 4.5. The range does move, from 2&ndash;22 to 2&ndash;15, because the range is built from the two most extreme values. Moving one student from the tail into the pile changed the nonresistant summaries (x&#772;, <em>s</em>, range) and left the resistant ones (median, IQR) untouched.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>2.</strong> Now send her out to 30, then 35. How far do x&#772; and <em>s</em> chase her? Why do the median and IQR refuse — and why does <em>s</em> chase harder than x&#772;?</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>At 30 hours, x&#772; &asymp; 8.54 and <em>s</em> &asymp; 5.56; at 35, x&#772; = 8.75 and <em>s</em> &asymp; 6.43. The median is still 7.5 and the IQR is still 4.5. The median and quartiles depend only on <em>order</em>: she was the largest value at 22, and she is still the largest at 30 or 35, so nobody&rsquo;s rank changes and the middle values never move. x&#772; and <em>s</em> use her actual <em>value</em>. Each extra hour she adds raises x&#772; by 1 &divide; 24 &asymp; 0.042 hours. <em>s</em> chases harder because it is built from <em>squared</em> deviations from x&#772;: as she moves away, her deviation grows, and squaring makes a big deviation count enormously more than a small one. That is what nonresistant means — a single extreme value can drag the summary as far as it wants.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>3.</strong> Watch the red x&#772; line and the dashed median line as you drag. When is x&#772; above the median, when are they close, and what does that ordering say about shape? Drag her all the way left to 0 — does the ordering flip?</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>With her in the right tail, x&#772; sits above the median: the mean is in love with the skew, pulled toward the long tail while the median stays home with the pile. Dragged into the pile at 10, the two nearly meet (x&#772; &asymp; 7.71, median 7.5), matching a much more symmetric shape. Dragged to 0, the ordering still does not flip: x&#772; &asymp; 7.29 stays just above the median of 7, because the rest of the right side (13, 15 hours) still pulls x&#772; right, and one student at 0 is not much of a left tail. Treat the ordering as <em>typical, not proof</em>: x&#772; above the median usually accompanies right skew and x&#772; below the median usually accompanies left skew, but shape is judged from the graph, never from the two numbers alone.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>4.</strong> The counselor needs one headline pair — center and spread — for her report on these 24 students as they actually answered. x&#772; with <em>s</em>, or median with IQR? Defend your choice in context, in SUCS order.</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>Median with IQR. <strong>Shape:</strong> the distribution of hours per week with friends in person for the 24 sampled students is skewed right. <strong>Unusual features:</strong> one student reported 22 hours, separated by a gap from the next-largest value, 15 — a possible outlier, and a real student to report, not delete. <strong>Center:</strong> a typical student spent about 7.5 hours per week with friends (the median). <strong>Spread:</strong> the middle half of students reported between 5.5 and 10 hours per week (IQR = 4.5). Because the distribution is skewed with an outlier, the resistant pair describes the typical student honestly; x&#772; &asymp; 8.21 and <em>s</em> &asymp; 4.32 are both inflated by that one student, as your dragging just proved.</p></div>
+  </div>
+
+  <div class="prompt">
+    <p><strong>5.</strong> Suppose she had reported 50 hours — off the right edge of this axis. Without dragging, predict x&#772;, the median, and the IQR. Then check.</p>
+    <button type="button" class="reveal">Check</button>
+    <div class="answer"><p>Her value rises by 50 &minus; 22 = 28 hours, and the mean shares that rise among 24 students: x&#772; increases by 28 &divide; 24 &asymp; 1.17, from &asymp; 8.21 to &asymp; 9.38 hours. The median stays 7.5 and the IQR stays 4.5 — she is still simply the largest value, so no ranks change. (<em>s</em>, for the record, balloons to &asymp; 9.22.) One student, however extreme, can move x&#772; and <em>s</em> without limit; she cannot move the median or IQR at all unless she crosses into the middle of the order. Resistant does not mean immovable — drag her across the center and the median shifts a little — but it does mean no single value gets to shout.</p></div>
+  </div>
+</section>
+
+<footer>
+  <p>Free companion applet for Section 4A of Steve Galvin&rsquo;s AP Statistics textbook. For classroom use, download this file first, then open it on each individual computer — in Google Classroom or Canvas assignments, instruct students to download first, then open. Works offline after download; no account needed.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+/*PURE-START*/
+var BOOK = [6,8,4,10,7,12,5,9,8,3,15,4,7,11,6,9,13,5,8,10,6,2,7,22];
+var FIXED = BOOK.slice(0, BOOK.length - 1); /* the 23 students who never move */
+function medianOf(sorted){
+  var n = sorted.length;
+  if(!n) return NaN;
+  var mid = Math.floor(n / 2);
+  return n % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+function summarize(vals){
+  var s = vals.slice().sort(function(a,b){return a - b;});
+  var n = s.length;
+  var sum = s.reduce(function(a,b){return a + b;}, 0);
+  var mean = n ? sum / n : NaN;
+  var median = medianOf(s);
+  /* Quartiles by the book's median-of-halves method: median of each half,
+     with the overall median excluded from both halves when n is odd. */
+  var half = Math.floor(n / 2);
+  var lower = s.slice(0, half);
+  var upper = n % 2 ? s.slice(half + 1) : s.slice(half);
+  var q1 = medianOf(lower), q3 = medianOf(upper);
+  var ss = s.reduce(function(a,b){return a + (b - mean) * (b - mean);}, 0);
+  var sd = n > 1 ? Math.pow(ss / (n - 1), 0.5) : NaN; /* sample s, denominator n - 1 */
+  return {n:n, sum:sum, mean:mean, median:median, q1:q1, q3:q3, iqr:q3 - q1,
+          sd:sd, min:s[0], max:s[n - 1], range:s[n - 1] - s[0], sorted:s};
+}
+function statsAt(red){ return summarize(FIXED.concat([red])); }
+var BOOK_STATS = statsAt(22);
+/*PURE-END*/
+
+var $ = function(id){return document.getElementById(id);};
+var red = 22;
+var anim = null;
+
+function fmt(v,d){ return (Math.round(v * Math.pow(10,d)) / Math.pow(10,d)).toFixed(d).replace("-", "−"); }
+function fmtTrim(v){
+  var s = fmt(v,2);
+  if(s.indexOf(".") > -1) s = s.replace(/0+$/,"").replace(/\.$/,"");
+  return s;
+}
+function fmtVal(v){ return v % 1 ? fmt(v,1) : String(Math.round(v)); }
+function deltaText(delta, d){
+  if(Math.abs(delta) < 0.005) return "unchanged vs. book";
+  var sign = delta > 0 ? "+" : "−";
+  return "Δ " + sign + fmt(Math.abs(delta), d) + " vs. book";
+}
+
+var W = 900, H = 400, ML = 60, MR = 30, MT = 58, MB = 84;
+var YBOT = H - MB, YTOP = MT + 14;
+function x(v){ return ML + (W - ML - MR) * v / 36; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+function buildGraph(){
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Dotplot: hours per week with friends in person, red dot draggable">';
+  s += '<text x="' + (W/2) + '" y="24" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="bold">Dotplot: hours per week with friends in person</text>';
+  /* faint gridlines every 6 hours */
+  for(var g = 0; g < 37; g += 6){
+    s += '<line x1="' + x(g) + '" y1="' + YTOP + '" x2="' + x(g) + '" y2="' + YBOT + '" stroke="#eeeeee"/>';
+  }
+  /* mean and median lines (positions updated live) */
+  s += '<line id="median-line" y1="' + YTOP + '" y2="' + YBOT + '" stroke="#111" stroke-width="2" stroke-dasharray="6 4"/>';
+  s += '<text id="median-label" y="' + (YTOP - 8) + '" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold"></text>';
+  s += '<line id="mean-line" y1="' + YTOP + '" y2="' + YBOT + '" stroke="#b91c1c" stroke-width="2.5"/>';
+  s += '<text id="mean-label" y="' + (YBOT + 44) + '" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#b91c1c"></text>';
+  /* the 23 fixed students, stacked */
+  var counts = {}, seen = {};
+  FIXED.forEach(function(v){ counts[v] = (counts[v] || 0) + 1; });
+  FIXED.slice().sort(function(a,b){return a - b;}).forEach(function(v){
+    seen[v] = (seen[v] || 0) + 1;
+    var cy = YBOT - 12 - (seen[v] - 1) * 22;
+    s += '<circle cx="' + x(v) + '" cy="' + cy + '" r="10" fill="#111"/>';
+  });
+  /* axis: a tick at every integer, a label at every even integer; empty ticks stay */
+  s += '<line x1="' + ML + '" y1="' + YBOT + '" x2="' + (W - MR) + '" y2="' + YBOT + '" stroke="#111" stroke-width="2"/>';
+  for(var t = 0; t < 37; t++){
+    var major = t % 2 === 0;
+    s += '<line x1="' + x(t) + '" y1="' + YBOT + '" x2="' + x(t) + '" y2="' + (YBOT + (major ? 9 : 5)) + '" stroke="#111"/>';
+    if(major) s += '<text x="' + x(t) + '" y="' + (YBOT + 24) + '" text-anchor="middle" font-family="Arial" font-size="13">' + t + '</text>';
+  }
+  s += '<text x="' + (W/2) + '" y="' + (H - 6) + '" text-anchor="middle" font-family="Arial" font-size="14">Hours per week with friends in person</text>';
+  /* the draggable red dot, with a generous invisible hit circle for fingers */
+  s += '<circle id="red-dot" r="12" fill="#b91c1c" stroke="#111" stroke-width="2"/>';
+  s += '<text id="red-label" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#b91c1c" style="paint-order:stroke" stroke="#fff" stroke-width="3"></text>';
+  s += '<circle id="red-hit" class="drag-hit" r="24" fill="transparent"><title>Drag her: the student who reported 22 hours in the book data</title></circle>';
+  s += '</svg>';
+  $("graph").innerHTML = s;
+}
+
+function redStackLevel(v){
+  /* sit on top of any fixed dots at exactly her value */
+  return FIXED.filter(function(f){ return f === v; }).length;
+}
+
+function shapeText(st){
+  var diff = st.mean - st.median;
+  var fenceHi = st.q3 + 1.5 * st.iqr;
+  var shape, unusual;
+  if(red > fenceHi){
+    shape = "skewed right, with a long right tail";
+    unusual = "She sits beyond the upper fence (Q3 + 1.5×IQR = " + fmtTrim(fenceHi) + " hours), separated from the next-largest value (15) by a wide gap — a possible outlier";
+  } else if(red > 15){
+    shape = "skewed right, her value stretching the right tail";
+    unusual = "She is the largest value, though inside the upper fence (Q3 + 1.5×IQR = " + fmtTrim(fenceHi) + " hours), so the 1.5×IQR rule does not flag her";
+  } else if(red < 4){
+    shape = "still carrying a right tail out to 15 hours, with her now at the left edge";
+    unusual = "No value falls outside the 1.5×IQR fences; she is at the low end, but 0 to 3 hours is not far from the pile";
+  } else {
+    shape = "much more symmetric, with her inside the main pile and only a mild right tail out to 15 hours";
+    unusual = "No value falls outside the 1.5×IQR fences, and the gap that made 22 unusual is gone";
+  }
+  var ordering;
+  if(diff > 0.35) ordering = "x̄ sits noticeably above the median, pulled toward the tail — the mean is in love with the skew";
+  else if(diff > 0.1) ordering = "x̄ sits a little above the median, consistent with the mild right pull that remains";
+  else if(diff < -0.1) ordering = "x̄ sits below the median, pulled toward a left tail";
+  else ordering = "x̄ and the median nearly meet, as they typically do in a roughly symmetric distribution";
+  return {shape:shape, unusual:unusual, ordering:ordering};
+}
+
+function movedText(name, delta, d, unit){
+  if(Math.abs(delta) < 0.005) return name + " has not moved at all";
+  return name + " has moved " + (delta > 0 ? "up" : "down") + " by " + fmt(Math.abs(delta), d) + unit;
+}
+
+function render(){
+  var st = statsAt(red), bk = BOOK_STATS;
+  /* chips */
+  $("stats").innerHTML =
+    '<span class="stat">n = <b>' + st.n + '</b></span>' +
+    '<span class="stat">x̄ = <b>' + fmt(st.mean,2) + '</b> <span class="delta">(' + deltaText(st.mean - bk.mean,2) + ')</span></span>' +
+    '<span class="stat">median = <b>' + fmtTrim(st.median) + '</b> <span class="delta">(' + deltaText(st.median - bk.median,2) + ')</span></span>' +
+    '<span class="stat">s = <b>' + fmt(st.sd,2) + '</b> <span class="delta">(' + deltaText(st.sd - bk.sd,2) + ')</span></span>' +
+    '<span class="stat">Q1 = <b>' + fmtTrim(st.q1) + '</b> <span class="delta">(' + deltaText(st.q1 - bk.q1,2) + ')</span></span>' +
+    '<span class="stat">Q3 = <b>' + fmtTrim(st.q3) + '</b> <span class="delta">(' + deltaText(st.q3 - bk.q3,2) + ')</span></span>' +
+    '<span class="stat">IQR = <b>' + fmtTrim(st.iqr) + '</b> <span class="delta">(' + deltaText(st.iqr - bk.iqr,2) + ')</span></span>' +
+    '<span class="stat">range = <b>' + fmtTrim(st.range) + '</b> (' + fmtTrim(st.min) + ' to ' + fmtTrim(st.max) + ')</span>';
+  /* slider + readout */
+  $("her").value = red;
+  $("her-readout").textContent = fmtVal(red) + " hours";
+  /* plot elements */
+  var level = redStackLevel(red);
+  var cy = YBOT - 12 - level * 22;
+  var dot = $("red-dot"), hit = $("red-hit"), lab = $("red-label");
+  dot.setAttribute("cx", x(red)); dot.setAttribute("cy", cy);
+  hit.setAttribute("cx", x(red)); hit.setAttribute("cy", cy);
+  var labX = Math.max(ML + 34, Math.min(W - MR - 34, x(red)));
+  lab.setAttribute("x", labX); lab.setAttribute("y", cy - 20);
+  lab.textContent = "her: " + fmtVal(red);
+  var ml = $("median-line"), mLab = $("median-label");
+  ml.setAttribute("x1", x(st.median)); ml.setAttribute("x2", x(st.median));
+  mLab.setAttribute("x", x(st.median));
+  mLab.textContent = "median " + fmtTrim(st.median);
+  var xl = $("mean-line"), xLab = $("mean-label");
+  xl.setAttribute("x1", x(st.mean)); xl.setAttribute("x2", x(st.mean));
+  var meanLabX = Math.max(ML + 52, Math.min(W - MR - 52, x(st.mean)));
+  xLab.setAttribute("x", meanLabX);
+  xLab.textContent = "x̄ = " + fmt(st.mean,2) + " (in love with the skew)";
+  $("graph").setAttribute("aria-label",
+    "Dotplot of hours per week with friends in person for 24 students. Her value is " + fmtVal(red) +
+    " hours. x̄ is " + fmt(st.mean,2) + ", the median is " + fmtTrim(st.median) +
+    ", s is " + fmt(st.sd,2) + ", and the IQR is " + fmtTrim(st.iqr) + ".");
+  /* live SUCS + resistant verdict sentence */
+  var sh = shapeText(st);
+  $("sentence").textContent =
+    "SUCS, right now: Shape — the distribution of hours per week with friends in person for the 24 sampled students is " + sh.shape +
+    ". Unusual features — " + sh.unusual +
+    ". Center — a typical student spent about " + fmtTrim(st.median) + " hours per week with friends (the median); x̄ is " + fmt(st.mean,2) + " hours, and " + sh.ordering +
+    " (typical, not proof — judge shape from the graph). Spread — the middle half of students reported between " + fmtTrim(st.q1) + " and " + fmtTrim(st.q3) +
+    " hours per week (IQR = " + fmtTrim(st.iqr) + "), while s = " + fmt(st.sd,2) + " hours. " +
+    (red === 22
+      ? "This is the book data. Now drag her and watch which summaries chase her (the nonresistant ones) and which refuse (the resistant ones)."
+      : "Verdict vs. the book data: " +
+        movedText("x̄", st.mean - bk.mean, 2, " hours") + " and " + movedText("s", st.sd - bk.sd, 2, " hours") +
+        ", while " + movedText("the median", st.median - bk.median, 2, " hours") + " and " + movedText("the IQR", st.iqr - bk.iqr, 2, " hours") +
+        ". The median and IQR are resistant; x̄, s, and the range are not.");
+}
+
+function setRed(v){
+  red = Math.max(0, Math.min(36, Math.round(v * 2) / 2));
+  render();
+}
+function stopAnim(){
+  if(anim !== null){ cancelAnimationFrame(anim); anim = null; }
+}
+function animateTo(target){
+  stopAnim();
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce || red === target){ setRed(target); return; }
+  var start = red, t0 = null, dur = 700;
+  function frame(ts){
+    if(t0 === null) t0 = ts;
+    var f = Math.min(1, (ts - t0) / dur);
+    var eased = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+    setRed(start + (target - start) * eased);
+    if(f < 1) anim = requestAnimationFrame(frame);
+    else { anim = null; setRed(target); }
+  }
+  anim = requestAnimationFrame(frame);
+}
+
+buildGraph();
+render();
+
+$("her").addEventListener("input", function(){ stopAnim(); setRed(Number($("her").value)); });
+document.querySelectorAll(".preset").forEach(function(btn){
+  btn.addEventListener("click", function(){ animateTo(Number(btn.getAttribute("data-target"))); });
+});
+$("reset").addEventListener("click", function(){ animateTo(22); });
+
+/* dragging the red dot: pointer events, so mouse and touch both work */
+(function(){
+  var hit = $("red-hit"), dragging = false;
+  function valueFromEvent(ev){
+    var svg = hit.ownerSVGElement;
+    var rect = svg.getBoundingClientRect();
+    var px = (ev.clientX - rect.left) / rect.width * W;
+    return (px - ML) / (W - ML - MR) * 36;
+  }
+  hit.addEventListener("pointerdown", function(ev){
+    dragging = true; stopAnim();
+    if(hit.setPointerCapture) hit.setPointerCapture(ev.pointerId);
+    setRed(valueFromEvent(ev));
+    ev.preventDefault();
+  });
+  hit.addEventListener("pointermove", function(ev){
+    if(dragging) setRed(valueFromEvent(ev));
+  });
+  function end(){ dragging = false; }
+  hit.addEventListener("pointerup", end);
+  hit.addEventListener("pointercancel", end);
+})();
+
+document.querySelectorAll(".reveal").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var ans = btn.nextElementSibling;
+    var show = !ans.classList.contains("show");
+    ans.classList.toggle("show", show);
+    btn.textContent = show ? "Hide" : "Check";
+  });
+});
+</script>
+</body>
+</html>
